@@ -1,0 +1,29 @@
+{
+  "name": "jackstl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jack's of Timor-Leste (jackstl.com) — storefront, admin backoffice and API monorepo",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:validate": "pnpm --filter @jackstl/database validate",
+    "db:generate": "pnpm --filter @jackstl/database generate",
+    "db:migrate": "pnpm --filter @jackstl/database migrate:dev",
+    "db:deploy": "pnpm --filter @jackstl/database migrate:deploy",
+    "db:seed": "pnpm --filter @jackstl/database seed",
+    "db:studio": "pnpm --filter @jackstl/database studio",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "turbo": "2.11.13",
+    "typescript": "5.9.3"
+  }
+}

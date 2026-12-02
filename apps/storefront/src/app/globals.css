@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  /* Scripts with stacked diacritics / tall glyphs need more leading than Latin to avoid clipping. */
+  :lang(th), :lang(lo) { line-height: 1.7; }
+  :lang(my), :lang(km) { line-height: 1.85; }
+  /* Uppercase transforms are meaningless (and harmful) for unicameral scripts */
+  :lang(th) .uppercase, :lang(my) .uppercase, :lang(km) .uppercase, :lang(lo) .uppercase { text-transform: none; letter-spacing: 0; }
+  :focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+  ::selection { background: #9AC92B; color: #111111; }
+  img { @apply max-w-full; }
+}
+
+@layer components {
+  .nav-link {
+    @apply relative whitespace-nowrap py-2 text-[12px] font-semibold uppercase tracking-normal text-ink transition-colors hover:text-brand-ink 2xl:text-[13px] 2xl:tracking-wide;
+  }
+  .nav-link::after {
+    content: "";
+    @apply absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 bg-brand transition-transform;
+  }
+  .nav-link:hover::after, .nav-link[aria-current="page"]::after { @apply scale-x-100; }
+  .section-title {
+    @apply font-display text-lg font-bold uppercase tracking-tight md:text-xl;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

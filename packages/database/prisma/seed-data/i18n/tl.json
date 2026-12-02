@@ -1,0 +1,40 @@
+{
+  "announcement": "MALIGAYANG PAGDATING SA UNA AT PINAKAKAHANGA-HANGANG DEPARTMENT STORE NG TIMOR-LESTE • TIMOR PLAZA, DILI",
+  "heroSlides": [
+    {
+      "headline": "ANG UNA AT PINAKAKAHANGA-HANGANG DEPARTMENT STORE SA TIMOR-LESTE",
+      "subtitle": "Mamili ng pinakabagong fashion, pabango, relo at pang-araw-araw na gamit sa Timor Plaza, Dili.",
+      "shopNow": "MAMILI NA",
+      "explore": "TUKLASIN ANG MGA KOLEKSYON"
+    },
+    {
+      "headline": "BAGONG STYLE PARA SA BUONG PAMILYA",
+      "subtitle": "Mula sa pang-araw-araw na basics hanggang weekend looks — fashion para sa lalaki, babae at bata, lahat sa ilalim ng iisang bubong.",
+      "shopNow": "MAMILI NA",
+      "explore": "TUKLASIN ANG MGA KOLEKSYON"
+    },
+    {
+      "headline": "PABANGO, RELO AT ALIW NG TAHANAN",
+      "subtitle": "Tuklasin ang mga signature na pabango, standout na relo at magagandang gamit para sa inyong tahanan.",
+      "shopNow": "MAMILI NA",
+      "explore": "TUKLASIN ANG MGA KOLEKSYON"
+    }
+  ],
+  "categories": {
+    "men": "Lalaki",
+    "women": "Babae",
+    "kids": "Bata",
+    "fragrances": "Pabango",
+    "watches": "Relo",
+    "home-living": "Bahay & Pamumuhay"
+  },
+  "tiers": {
+    "MEMBER": { "name": "Member", "description": "Kumita ng 1 point sa bawat $1 na gagastusin mo." },
+    "SILVER": { "name": "Silver", "description": "Kumita ng 25% pang points sa bawat bili." },
+    "GOLD": { "name": "Gold", "description": "Kumita ng 50% pang points at makakuha ng maagang access sa mga sale." }
+  },
+  "store": {
+    "description": "Ang una at pinakakahanga-hangang department store ng Timor-Leste.",
+    "pickupNotes": "Dalhin ang iyong pickup code at isang photo ID sa customer service desk ng Jack's."
+  }
+}

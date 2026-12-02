@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+.next/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# generated
+packages/database/src/generated/
+
+# env — never commit real secrets
+.env
+.env.*
+!.env.example
+
+# uploads / local object storage
+.data/
+uploads/
+
+# logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# next
+next-env.d.ts

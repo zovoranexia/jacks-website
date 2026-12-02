@@ -1,0 +1,40 @@
+{
+  "announcement": "SELAMAT DATANG KE PASAR RAYA SERBANEKA PERTAMA & PALING HEBAT DI TIMOR-LESTE • TIMOR PLAZA, DILI",
+  "heroSlides": [
+    {
+      "headline": "PASAR RAYA SERBANEKA PERTAMA & PALING HEBAT DI TIMOR-LESTE",
+      "subtitle": "Beli-belah fesyen terkini, minyak wangi, jam tangan dan keperluan harian di Timor Plaza, Dili.",
+      "shopNow": "BELI SEKARANG",
+      "explore": "TEROKA KOLEKSI"
+    },
+    {
+      "headline": "GAYA SEGAR UNTUK SELURUH KELUARGA",
+      "subtitle": "Daripada pakaian harian hingga gaya hujung minggu — fesyen lelaki, wanita dan kanak-kanak, semuanya di bawah satu bumbung.",
+      "shopNow": "BELI SEKARANG",
+      "explore": "TEROKA KOLEKSI"
+    },
+    {
+      "headline": "WANGIAN, JAM TANGAN & KESELESAAN RUMAH",
+      "subtitle": "Terokai minyak wangi eksklusif, jam tangan yang menawan dan hiasan cantik untuk rumah anda.",
+      "shopNow": "BELI SEKARANG",
+      "explore": "TEROKA KOLEKSI"
+    }
+  ],
+  "categories": {
+    "men": "Lelaki",
+    "women": "Wanita",
+    "kids": "Kanak-kanak",
+    "fragrances": "Minyak Wangi",
+    "watches": "Jam Tangan",
+    "home-living": "Rumah & Gaya Hidup"
+  },
+  "tiers": {
+    "MEMBER": { "name": "Ahli", "description": "Dapat 1 mata untuk setiap $1 yang anda belanjakan." },
+    "SILVER": { "name": "Silver", "description": "Dapat 25% lebih banyak mata pada setiap pembelian." },
+    "GOLD": { "name": "Gold", "description": "Dapat 50% lebih banyak mata dan akses awal ke jualan." }
+  },
+  "store": {
+    "description": "Pasar raya serbaneka pertama dan paling hebat di Timor-Leste.",
+    "pickupNotes": "Bawa kod pengambilan dan kad pengenalan bergambar ke kaunter khidmat pelanggan Jack's."
+  }
+}

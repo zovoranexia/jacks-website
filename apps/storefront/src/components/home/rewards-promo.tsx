@@ -1,0 +1,66 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { formatUsd } from "@/lib/format";
+import { useRewards } from "@/lib/queries";
+import { useAuthStore } from "@/lib/stores";
+import { buttonClass } from "../ui";
+
+/** The dark loyalty card, drawn in CSS (no image asset needed). */
+export function RewardsCard({ number, name }: { number?: string; name?: string }) {
+  const t = useTranslations("home.rewards");
+  return (
+    <div className="relative mx-auto aspect-[1.586] w-full max-w-[270px] -rotate-6 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1b1b1b] to-black p-4 text-white shadow-xl ring-1 ring-white/10" aria-hidden>
+      <div className="absolute -right-8 -top-10 h-28 w-44 rotate-[28deg] bg-brand" />
+      <div className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 9px)" }} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo.png" alt="" className="relative h-9 w-9 rounded" />
+      <p className="relative mt-5 font-display text-xl font-extrabold uppercase leading-tight tracking-wide text-brand">{t("cardTitle")}</p>
+      <div className="absolute inset-x-4 bottom-3 flex items-end justify-between">
+        <div className="text-[9px] uppercase leading-tight tracking-widest text-white/70">
+          {t("cardMember")}
+          <div className="mt-0.5 text-xs font-semibold normal-case tracking-wider text-white">{number ?? "JR-000000"}</div>
+          {name && <div className="mt-0.5 text-[10px] normal-case text-white/70">{name}</div>}
+        </div>
+        <div className="grid h-9 w-9 grid-cols-4 gap-px rounded-sm bg-white p-1">
+          {Array.from({ length: 16 }, (_, i) => (
+            <span key={i} className={[0, 1, 3, 5, 6, 9, 12, 14, 15].includes(i) ? "bg-ink" : "bg-white"} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function RewardsPromo() {
+  const t = useTranslations("home.rewards");
+  const status = useAuthStore((s) => s.status);
+  const user = useAuthStore((s) => s.user);
+  const { data } = useRewards();
+  const member = status === "authed" && user;
+
+  return (
+    <aside className="lg:border-l lg:border-neutral-200 lg:pl-8" aria-labelledby="rewards-promo-title">
+      <h2 id="rewards-promo-title" className="section-title">{t("title")}</h2>
+      <div className="my-6">
+        <RewardsCard number={member ? data?.memberNumber : undefined} name={member ? `${user.firstName} ${user.lastName}` : undefined} />
+      </div>
+      <div className="text-center">
+        {member && data ? (
+          <>
+            <p className="text-sm font-extrabold uppercase tracking-wide">{t("memberHeadline", { name: user.firstName })}</p>
+            <p className="mx-auto mt-2 max-w-[260px] text-sm text-muted">{t("memberBody", { points: data.pointsBalance.toLocaleString("en-US"), value: formatUsd(data.redeemableValueUsd) })}</p>
+            <Link href="/account/rewards" className={buttonClass("primary", "md", "mt-4")}>{t("viewRewards")}</Link>
+          </>
+        ) : (
+          <>
+            <p className="text-sm font-extrabold uppercase tracking-wide">{t("headline")}</p>
+            <p className="mx-auto mt-2 max-w-[260px] text-sm text-muted">{t("body")}</p>
+            <Link href="/register" className={buttonClass("primary", "md", "mt-4")}>{t("joinNow")}</Link>
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}

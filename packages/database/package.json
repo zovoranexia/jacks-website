@@ -1,0 +1,38 @@
+{
+  "name": "@jackstl/database",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prisma schema, migrations, seed and typed client for Jack's of Timor-Leste",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "prisma"
+  ],
+  "scripts": {
+    "validate": "prisma validate",
+    "format": "prisma format",
+    "generate": "prisma generate",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
+    "migrate:reset": "prisma migrate reset",
+    "seed": "tsx prisma/seed.ts",
+    "studio": "prisma studio",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "dotenv": "^16.4.7",
+    "prisma": "7.10.1",
+    "tsx": "^4.19.2",
+    "typescript": "5.9.3",
+    "@jackstl/shared": "workspace:*",
+    "bcryptjs": "^3.0.3"
+  }
+}

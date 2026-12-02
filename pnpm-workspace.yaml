@@ -1,0 +1,12 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Allow only the install scripts we actually need (supply-chain hygiene).
+allowBuilds:
+  "@prisma/engines": true
+  prisma: true
+  esbuild: true
+  "@scarf/scarf": false
+  "@swc/core": false
+  "@parcel/watcher": false

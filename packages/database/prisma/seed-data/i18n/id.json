@@ -1,0 +1,40 @@
+{
+  "announcement": "SELAMAT DATANG DI TOSERBA PERTAMA & PALING LUAR BIASA DI TIMOR-LESTE • TIMOR PLAZA, DILI",
+  "heroSlides": [
+    {
+      "headline": "TOSERBA PERTAMA & PALING LUAR BIASA DI TIMOR-LESTE",
+      "subtitle": "Belanja fashion terbaru, parfum, jam tangan, dan kebutuhan sehari-hari di Timor Plaza, Dili.",
+      "shopNow": "BELANJA SEKARANG",
+      "explore": "JELAJAHI KOLEKSI"
+    },
+    {
+      "headline": "GAYA SEGAR UNTUK SELURUH KELUARGA",
+      "subtitle": "Dari busana harian hingga gaya akhir pekan — fashion pria, wanita, dan anak, semua dalam satu atap.",
+      "shopNow": "BELANJA SEKARANG",
+      "explore": "JELAJAHI KOLEKSI"
+    },
+    {
+      "headline": "WANGI, JAM TANGAN & KENYAMANAN RUMAH",
+      "subtitle": "Temukan parfum khas, jam tangan menawan, dan pernak-pernik cantik untuk rumah Anda.",
+      "shopNow": "BELANJA SEKARANG",
+      "explore": "JELAJAHI KOLEKSI"
+    }
+  ],
+  "categories": {
+    "men": "Pria",
+    "women": "Wanita",
+    "kids": "Anak",
+    "fragrances": "Parfum",
+    "watches": "Jam Tangan",
+    "home-living": "Rumah & Gaya Hidup"
+  },
+  "tiers": {
+    "MEMBER": { "name": "Anggota", "description": "Dapatkan 1 poin untuk setiap belanja $1." },
+    "SILVER": { "name": "Silver", "description": "Dapatkan 25% lebih banyak poin di setiap pembelian." },
+    "GOLD": { "name": "Gold", "description": "Dapatkan 50% lebih banyak poin dan akses lebih awal ke promo diskon." }
+  },
+  "store": {
+    "description": "Toserba pertama dan paling luar biasa di Timor-Leste.",
+    "pickupNotes": "Bawa kode pengambilan dan kartu identitas berfoto ke meja layanan pelanggan Jack's."
+  }
+}

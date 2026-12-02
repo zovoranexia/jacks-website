@@ -1,0 +1,40 @@
+{
+  "announcement": "WELCOME TO TIMOR-LESTE'S FIRST & MOST INCREDIBLE DEPARTMENT STORE • TIMOR PLAZA, DILI",
+  "heroSlides": [
+    {
+      "headline": "THE FIRST & MOST INCREDIBLE DEPARTMENT STORE IN TIMOR-LESTE",
+      "subtitle": "Shop the latest fashion, fragrances, watches, and everyday essentials at Timor Plaza, Dili.",
+      "shopNow": "SHOP NOW",
+      "explore": "EXPLORE COLLECTIONS"
+    },
+    {
+      "headline": "FRESH STYLES FOR THE WHOLE FAMILY",
+      "subtitle": "From everyday basics to weekend looks — men's, women's and kids' fashion, all under one roof.",
+      "shopNow": "SHOP NOW",
+      "explore": "EXPLORE COLLECTIONS"
+    },
+    {
+      "headline": "SCENTS, TIMEPIECES & HOME COMFORTS",
+      "subtitle": "Discover signature fragrances, standout watches and beautiful pieces for your home.",
+      "shopNow": "SHOP NOW",
+      "explore": "EXPLORE COLLECTIONS"
+    }
+  ],
+  "categories": {
+    "men": "Men",
+    "women": "Women",
+    "kids": "Kids",
+    "fragrances": "Fragrances",
+    "watches": "Watches",
+    "home-living": "Home & Living"
+  },
+  "tiers": {
+    "MEMBER": { "name": "Member", "description": "Earn 1 point for every $1 you spend." },
+    "SILVER": { "name": "Silver", "description": "Earn 25% more points on every purchase." },
+    "GOLD": { "name": "Gold", "description": "Earn 50% more points and enjoy early access to sales." }
+  },
+  "store": {
+    "description": "Timor-Leste's first and most incredible department store.",
+    "pickupNotes": "Bring your pickup code and a photo ID to the Jack's customer service desk."
+  }
+}

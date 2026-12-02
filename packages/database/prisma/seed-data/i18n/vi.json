@@ -1,0 +1,40 @@
+{
+  "announcement": "CHÀO MỪNG ĐẾN CỬA HÀNG BÁCH HÓA ĐẦU TIÊN VÀ TUYỆT VỜI NHẤT TIMOR-LESTE • TIMOR PLAZA, DILI",
+  "heroSlides": [
+    {
+      "headline": "CỬA HÀNG BÁCH HÓA ĐẦU TIÊN VÀ TUYỆT VỜI NHẤT TIMOR-LESTE",
+      "subtitle": "Mua sắm thời trang mới nhất, nước hoa, đồng hồ và nhu yếu phẩm hằng ngày tại Timor Plaza, Dili.",
+      "shopNow": "MUA NGAY",
+      "explore": "KHÁM PHÁ BỘ SƯU TẬP"
+    },
+    {
+      "headline": "PHONG CÁCH MỚI CHO CẢ GIA ĐÌNH",
+      "subtitle": "Từ đồ cơ bản hằng ngày đến trang phục cuối tuần — thời trang nam, nữ và trẻ em, tất cả dưới một mái nhà.",
+      "shopNow": "MUA NGAY",
+      "explore": "KHÁM PHÁ BỘ SƯU TẬP"
+    },
+    {
+      "headline": "NƯỚC HOA, ĐỒNG HỒ & NÉT ẤM CÚNG CHO NGÔI NHÀ",
+      "subtitle": "Khám phá nước hoa đặc trưng, đồng hồ nổi bật và những món đồ đẹp cho ngôi nhà của bạn.",
+      "shopNow": "MUA NGAY",
+      "explore": "KHÁM PHÁ BỘ SƯU TẬP"
+    }
+  ],
+  "categories": {
+    "men": "Nam",
+    "women": "Nữ",
+    "kids": "Trẻ em",
+    "fragrances": "Nước hoa",
+    "watches": "Đồng hồ",
+    "home-living": "Nhà cửa & Đời sống"
+  },
+  "tiers": {
+    "MEMBER": { "name": "Thành viên", "description": "Tích 1 điểm cho mỗi $1 bạn chi tiêu." },
+    "SILVER": { "name": "Bạc", "description": "Tích thêm 25% điểm cho mỗi lần mua hàng." },
+    "GOLD": { "name": "Vàng", "description": "Tích thêm 50% điểm và được mua hàng giảm giá sớm." }
+  },
+  "store": {
+    "description": "Cửa hàng bách hóa đầu tiên và tuyệt vời nhất Timor-Leste.",
+    "pickupNotes": "Mang theo mã nhận hàng và giấy tờ tùy thân có ảnh đến quầy chăm sóc khách hàng của Jack's."
+  }
+}

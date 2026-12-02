@@ -1,0 +1,40 @@
+{
+  "announcement": "BEM-VINDO À PRIMEIRA E MAIS INCRÍVEL LOJA DE DEPARTAMENTOS DE TIMOR-LESTE • TIMOR PLAZA, DILI",
+  "heroSlides": [
+    {
+      "headline": "A PRIMEIRA E MAIS INCRÍVEL LOJA DE DEPARTAMENTOS DE TIMOR-LESTE",
+      "subtitle": "Descubra a moda mais recente, fragrâncias, relógios e artigos essenciais do dia a dia na Timor Plaza, Dili.",
+      "shopNow": "COMPRAR AGORA",
+      "explore": "VER COLEÇÕES"
+    },
+    {
+      "headline": "NOVOS ESTILOS PARA TODA A FAMÍLIA",
+      "subtitle": "Dos básicos do dia a dia aos looks de fim de semana — moda masculina, feminina e infantil, tudo no mesmo lugar.",
+      "shopNow": "COMPRAR AGORA",
+      "explore": "VER COLEÇÕES"
+    },
+    {
+      "headline": "PERFUMES, RELÓGIOS E CONFORTO PARA A CASA",
+      "subtitle": "Descubra fragrâncias de assinatura, relógios de destaque e peças lindas para a sua casa.",
+      "shopNow": "COMPRAR AGORA",
+      "explore": "VER COLEÇÕES"
+    }
+  ],
+  "categories": {
+    "men": "Homem",
+    "women": "Mulher",
+    "kids": "Criança",
+    "fragrances": "Fragrâncias",
+    "watches": "Relógios",
+    "home-living": "Casa e Decoração"
+  },
+  "tiers": {
+    "MEMBER": { "name": "Membro", "description": "Ganhe 1 ponto por cada $1 gasto." },
+    "SILVER": { "name": "Prata", "description": "Ganhe mais 25% de pontos em todas as compras." },
+    "GOLD": { "name": "Ouro", "description": "Ganhe mais 50% de pontos e tenha acesso antecipado às promoções." }
+  },
+  "store": {
+    "description": "A primeira e mais incrível loja de departamentos de Timor-Leste.",
+    "pickupNotes": "Leve o código de levantamento e um documento de identificação com fotografia ao balcão de atendimento ao cliente da Jack's."
+  }
+}

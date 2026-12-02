@@ -1,0 +1,40 @@
+{
+  "announcement": "BEM-VINDU BA TIMOR-LESTE NIA LOJA DEPARTAMENTU ULUK LIU NO NAMKARI LIU • TIMOR PLAZA, DILI",
+  "heroSlides": [
+    {
+      "headline": "LOJA DEPARTAMENTU ULUK LIU NO NAMKARI LIU IHA TIMOR-LESTE",
+      "subtitle": "Sosa moda foun, parfum, relójiu no sasán loron-loron nian iha Timor Plaza, Dili.",
+      "shopNow": "SOSA AGORA",
+      "explore": "HAREE KOLESAUN"
+    },
+    {
+      "headline": "ESTILU FOUN BA FAMÍLIA TOMAK",
+      "subtitle": "Husi roupa baibain to'o estilu fim-de-semana — moda ba mane, feto no labarik, hotu iha fatin ida de'it.",
+      "shopNow": "SOSA AGORA",
+      "explore": "HAREE KOLESAUN"
+    },
+    {
+      "headline": "AROMA, RELÓJIU & SASÁN UMA-LARAN",
+      "subtitle": "Hetan parfum espesiál, relójiu furak no sasán bonitu ba ita nia uma.",
+      "shopNow": "SOSA AGORA",
+      "explore": "HAREE KOLESAUN"
+    }
+  ],
+  "categories": {
+    "men": "Mane",
+    "women": "Feto",
+    "kids": "Labarik",
+    "fragrances": "Parfum",
+    "watches": "Relójiu",
+    "home-living": "Sasán uma-laran"
+  },
+  "tiers": {
+    "MEMBER": { "name": "Membru", "description": "Hetan pontu 1 ba kada $1 ne'ebé ita gasta." },
+    "SILVER": { "name": "Prata", "description": "Hetan pontu 25% liu iha kompra hotu-hotu." },
+    "GOLD": { "name": "Ouro", "description": "Hetan pontu 50% liu no bele tama uluk iha promosaun." }
+  },
+  "store": {
+    "description": "Timor-Leste nia loja departamentu uluk liu no namkari liu.",
+    "pickupNotes": "Lori kódigu foti no dokumentu identidade ho foto ba balkaun servisu kliente Jack's."
+  }
+}
