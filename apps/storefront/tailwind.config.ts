@@ -23,7 +23,11 @@ export default {
         sans: ["var(--font-inter)", "var(--font-noto-thai)", "var(--font-noto-myanmar)", "var(--font-noto-khmer)", "var(--font-noto-lao)", "system-ui", "sans-serif"],
         display: ["var(--font-poppins)", "var(--font-inter)", "var(--font-noto-thai)", "var(--font-noto-myanmar)", "var(--font-noto-khmer)", "var(--font-noto-lao)", "system-ui", "sans-serif"],
       },
-      boxShadow: { card: "0 1px 2px rgba(17,17,17,.06), 0 4px 16px rgba(17,17,17,.06)" },
+      boxShadow: {
+        card: "0 1px 2px rgba(17,17,17,.06), 0 4px 16px rgba(17,17,17,.06)",
+        // white hairline ring + soft brand-green glow (floating action buttons)
+        glow: "0 0 0 2px rgba(255,255,255,.9), 0 4px 18px 2px rgba(154,201,43,.65), 0 2px 6px rgba(0,0,0,.35)",
+      },
       keyframes: {
         slideIn: { from: { transform: "translateX(100%)" }, to: { transform: "translateX(0)" } },
         slideInLeft: { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(0)" } },

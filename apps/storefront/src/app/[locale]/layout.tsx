@@ -13,6 +13,7 @@ import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { BackToTop } from "@/components/layout/back-to-top";
 import "../globals.css";
 
 // Latin faces are preloaded; the four Noto families are subsetted by unicode-range, so a visitor only
@@ -74,6 +75,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             </main>
             <Footer categories={categories} store={config?.pickupStore ?? null} />
             <CartDrawer />
+            <BackToTop />
           </Providers>
         </NextIntlClientProvider>
       </body>
