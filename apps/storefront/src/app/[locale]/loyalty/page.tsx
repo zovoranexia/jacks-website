@@ -50,7 +50,7 @@ export default async function LoyaltyPage({ params }: { params: Promise<{ locale
       </header>
 
       <div className="mt-10 max-w-3xl">
-        <CmsBody text={page.body} />
+        <CmsBody text={page.body} justify tiles />
       </div>
 
       <aside className="mt-14 rounded-2xl bg-ink p-8 text-white md:p-10" aria-labelledby="loyalty-join">
