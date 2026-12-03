@@ -2,6 +2,7 @@ import { Transform, Type } from "class-transformer";
 import {
   ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateNested,
 } from "class-validator";
+import { PartialType } from "@nestjs/swagger";
 import { LOCALE_CODES } from "@jackstl/shared";
 import { PageQuery } from "../common/helpers";
 
@@ -80,6 +81,10 @@ export class BrandUpsertDto {
   @IsOptional() @IsBoolean() isActive?: boolean;
   @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => BrandTranslationDto) translations?: BrandTranslationDto[];
 }
+
+/** PATCH bodies: every field optional (the create DTOs require them). */
+export class CategoryUpdateDto extends PartialType(CategoryUpsertDto) {}
+export class BrandUpdateDto extends PartialType(BrandUpsertDto) {}
 
 export class AttributeCreateDto {
   @IsString() @Matches(/^[a-z][a-z0-9_]*$/) @MaxLength(40) code: string;

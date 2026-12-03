@@ -24,7 +24,7 @@ async function bootstrap() {
     origin: env.CORS_ORIGINS,
     credentials: true,
     exposedHeaders: ["x-cart-token", "x-request-id", "x-ratelimit-limit", "x-ratelimit-remaining", "retry-after"],
-    allowedHeaders: ["content-type", "authorization", "accept-language", "x-locale", "x-cart-token", "x-order-token", "idempotency-key"],
+    allowedHeaders: ["content-type", "authorization", "accept-language", "x-locale", "x-cart-token", "x-order-token", "x-client-app", "idempotency-key"],
   });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.enableShutdownHooks();

@@ -35,3 +35,6 @@ Thumbs.db
 
 # next
 next-env.d.ts
+
+# admin
+apps/admin/next-env.d.ts

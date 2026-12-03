@@ -20,11 +20,16 @@ import { OrdersModule } from "./orders/orders.module";
 import { PaymentsModule } from "./payments/payments.module";
 import { PublicContentModule } from "./cms/public.module";
 import { HealthModule } from "./health/health.module";
+import { AnalyticsModule } from "./admin/analytics.module";
+import { PromotionsModule } from "./admin/promotions.module";
+import { SettingsAdminModule } from "./admin/settings-admin.module";
+import { ContentModule } from "./admin/content.module";
 
 @Module({
   imports: [
     ConfigModule, PrismaModule, RedisModule, StorageModule, AuditModule, MailModule, SettingsModule,
     AuthModule, UsersModule, RewardsModule, CatalogModule, GeoModule, CartModule, OrdersModule, PaymentsModule, PublicContentModule, HealthModule,
+    AnalyticsModule, PromotionsModule, SettingsAdminModule, ContentModule,
   ],
   providers: [
     // Order matters: rate-limit → authenticate → authorise (RBAC)

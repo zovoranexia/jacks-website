@@ -14,7 +14,7 @@ USD only · `Asia/Dili` timezone · 11 ASEAN languages · BNCTL bank transfer, M
 | 1 | Structure, architecture, `.env.example`, Prisma schema | ✅ done |
 | 2 | API: auth/RBAC, catalog, cart/orders, payment adapters + webhooks | ✅ done — [docs/PHASE-2.md](docs/PHASE-2.md) |
 | 3 | Storefront UI + i18n + checkout | ✅ done — [docs/PHASE-3.md](docs/PHASE-3.md) |
-| 4 | Admin backoffice | – |
+| 4 | Admin backoffice (dashboard, slip queue, orders, catalog, marketing, CMS, settings) | ✅ done — [docs/PHASE-4.md](docs/PHASE-4.md) |
 | 5 | Docker Compose, seed data, deployment guide | – |
 
 ## Quick start
@@ -28,5 +28,6 @@ pnpm --filter @jackstl/api dev   # http://localhost:4000/api/docs
 ```
 
 Storefront: `pnpm db:seed` then `pnpm --filter @jackstl/storefront dev`.
-Details: [Phase 2 — API](docs/PHASE-2.md) · [Phase 3 — storefront](docs/PHASE-3.md) · [translation review](docs/TRANSLATION-REVIEW.md).
+Backoffice: `pnpm --filter @jackstl/admin dev` → http://localhost:3002 (staff sign-in; the seeded Super Admin comes from `SEED_SUPER_ADMIN_*`).
+Details: [Phase 2 — API](docs/PHASE-2.md) · [Phase 3 — storefront](docs/PHASE-3.md) · [Phase 4 — backoffice](docs/PHASE-4.md) · [translation review](docs/TRANSLATION-REVIEW.md).
 Requires Node 22+ (`.nvmrc`) and pnpm.

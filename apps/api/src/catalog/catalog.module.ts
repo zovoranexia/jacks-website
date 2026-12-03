@@ -10,7 +10,7 @@ import { PricingModule } from "../pricing/pricing.module";
 import { CatalogAdminService } from "./catalog-admin.service";
 import { CatalogService } from "./catalog.service";
 import {
-  AdminProductListQuery, AttributeCreateDto, AttributeValueCreateDto, BrandUpsertDto, CategoryUpsertDto, FiltersQuery, ImageUpdateDto,
+  AdminProductListQuery, AttributeCreateDto, AttributeValueCreateDto, BrandUpdateDto, BrandUpsertDto, CategoryUpdateDto, CategoryUpsertDto, FiltersQuery, ImageUpdateDto,
   ImageUploadDto, ProductCreateDto, ProductListQuery, ProductUpdateDto, StockAdjustDto, VariantCreateDto, VariantUpdateDto,
 } from "./catalog.dto";
 
@@ -72,7 +72,7 @@ export class CatalogAdminController {
   @Get("categories") categories() { return this.admin.listCategories(); }
   @Post("categories") createCategory(@Body() dto: CategoryUpsertDto, @CurrentUser() u: AuthUser) { return this.admin.createCategory(dto, u); }
   @Patch("categories/:id")
-  updateCategory(@Param("id", ParseUUIDPipe) id: string, @Body() dto: CategoryUpsertDto, @CurrentUser() u: AuthUser) { return this.admin.updateCategory(id, dto, u); }
+  updateCategory(@Param("id", ParseUUIDPipe) id: string, @Body() dto: CategoryUpdateDto, @CurrentUser() u: AuthUser) { return this.admin.updateCategory(id, dto, u); }
   @Delete("categories/:id") @HttpCode(204)
   deleteCategory(@Param("id", ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.admin.deleteCategory(id, u); }
 
@@ -80,7 +80,7 @@ export class CatalogAdminController {
   @Get("brands") brands() { return this.admin.listBrands(); }
   @Post("brands") createBrand(@Body() dto: BrandUpsertDto, @CurrentUser() u: AuthUser) { return this.admin.createBrand(dto, u); }
   @Patch("brands/:id")
-  updateBrand(@Param("id", ParseUUIDPipe) id: string, @Body() dto: BrandUpsertDto, @CurrentUser() u: AuthUser) { return this.admin.updateBrand(id, dto, u); }
+  updateBrand(@Param("id", ParseUUIDPipe) id: string, @Body() dto: BrandUpdateDto, @CurrentUser() u: AuthUser) { return this.admin.updateBrand(id, dto, u); }
   @Delete("brands/:id") @HttpCode(204)
   deleteBrand(@Param("id", ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.admin.deleteBrand(id, u); }
 
