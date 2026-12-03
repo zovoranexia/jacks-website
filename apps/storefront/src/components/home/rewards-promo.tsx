@@ -1,9 +1,11 @@
 "use client";
 
+import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Link } from "@/i18n/navigation";
 import { formatUsd } from "@/lib/format";
+import { LOYALTY_INFO_URL } from "@/lib/links";
 import { useRewards } from "@/lib/queries";
 import { useAuthStore } from "@/lib/stores";
 import { buttonClass } from "../ui";
@@ -113,6 +115,11 @@ export function RewardsPromo() {
             <Link href="/register" className={buttonClass("primary", "md", "mt-4")}>{t("joinNow")}</Link>
           </>
         )}
+        {/* the full programme terms, so people can read them before (or after) joining */}
+        <a href={LOYALTY_INFO_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-ink hover:underline">
+          {t("learnMore")}
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        </a>
       </div>
     </aside>
   );
