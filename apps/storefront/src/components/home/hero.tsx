@@ -20,7 +20,7 @@ export interface HeroSlide {
 }
 
 /**
- * Split-banner carousel: copy on a light panel (left), imagery on a slanted panel (right).
+ * Banner carousel: copy over the blank left side of the banner art, photos on the right.
  * Auto-advances, pauses on hover/focus, and is fully disabled for users who prefer reduced motion.
  */
 export function Hero({ slides }: { slides: HeroSlide[] }) {
@@ -59,9 +59,14 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
             aria-roledescription="slide"
             aria-label={`${i + 1} / ${count}`}
             aria-hidden={i !== index}
-            className={cn("grid transition-[opacity,visibility] duration-300 md:min-h-[400px] md:grid-cols-[1fr_1.15fr]", i === index ? "visible relative opacity-100" : "pointer-events-none invisible absolute inset-0 opacity-0")}
+            className={cn("transition-[opacity,visibility] duration-300", i === index ? "visible relative opacity-100" : "pointer-events-none invisible absolute inset-0 opacity-0")}
           >
-            <div className="order-2 flex flex-col justify-center bg-gradient-to-br from-[#F4F7FA] to-white px-6 py-8 md:order-1 md:px-10 lg:px-14">
+            {/* Banner art is ~3:1 with a blank left side made for the copy: stacked above the copy on phones and
+                tablets, a full-bleed background with the copy laid over its blank side from lg up. */}
+            <div className="h-52 overflow-hidden sm:h-64 md:h-72 lg:absolute lg:inset-0 lg:h-auto">
+              <SafeImg src={s.imageUrl} alt={s.imageAlt ?? ""} eager={i === 0} className="h-full w-full object-cover object-right lg:object-left" />
+            </div>
+            <div className="relative flex flex-col justify-center bg-gradient-to-br from-[#F4F7FA] to-white px-6 py-8 md:px-10 lg:min-h-[clamp(320px,33vw,520px)] lg:w-[46%] lg:bg-none lg:px-14 lg:py-10">
               {/* only the first slide is the page's <h1>; the others are plain headings */}
               {i === 0 ? <h1 className={HEADLINE}>{s.headline}</h1> : <h2 className={HEADLINE}>{s.headline}</h2>}
               {s.subtitle && <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/80 md:text-base">{s.subtitle}</p>}
@@ -78,9 +83,6 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                 )}
               </div>
             </div>
-            <div className="order-1 h-52 overflow-hidden sm:h-64 md:order-2 md:h-auto md:[clip-path:polygon(9%_0,100%_0,100%_100%,0_100%)]">
-              <SafeImg src={s.imageUrl} alt={s.imageAlt ?? ""} eager={i === 0} className="h-full w-full object-cover" />
-            </div>
           </div>
         ))}
       </div>
@@ -93,7 +95,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
           <button onClick={() => go(index + 1)} aria-label={a11y("nextSlide")} className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow hover:bg-white md:flex">
             <ChevronRight className="h-5 w-5" />
           </button>
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 md:left-[42%]">
+          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 lg:left-14 lg:translate-x-0">
             {slides.map((s, i) => (
               <button key={s.id} onClick={() => go(i)} aria-label={a11y("goToSlide", { n: i + 1 })} aria-current={i === index} className={cn("h-2 rounded-full transition-all", i === index ? "w-6 bg-brand" : "w-2 bg-neutral-400 hover:bg-neutral-500")} />
             ))}

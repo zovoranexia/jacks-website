@@ -22,7 +22,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   ]);
 
   // Hero: CMS banners when present, otherwise the translated built-in slides.
-  const fallbackArt = ["/demo/hero-1.svg", "/demo/hero-2.svg", "/demo/hero-3.svg"];
+  const fallbackArt = ["/hero/hero-1.webp", "/hero/hero-2.webp", "/hero/hero-3.webp"];
   const builtIn = (t.raw("hero.slides") as { headline: string; subtitle: string }[]).map<HeroSlide>((s, i) => ({
     id: `builtin-${i}`, headline: s.headline, subtitle: s.subtitle, imageUrl: fallbackArt[i % 3]!, imageAlt: null,
     primary: { label: t("hero.shopNow"), url: "/shop" }, secondary: { label: t("hero.explore"), url: "/shop?sort=featured" },

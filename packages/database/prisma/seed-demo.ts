@@ -120,16 +120,21 @@ export async function seedDemo(prisma: PrismaClient) {
   }
 
   // ---- hero banners (3 slides, every language)
+  // Banner art lives in apps/storefront/public/hero (wide ~3:1 images with the left side left blank for the copy).
   const heroCount = await prisma.banner.count({ where: { placement: "HERO" } });
   if (heroCount === 0) {
     for (let i = 0; i < en.heroSlides.length; i++) {
-      const b = await prisma.banner.create({ data: { placement: "HERO", imageUrl: `/demo/hero-${i + 1}.svg`, primaryCtaUrl: "/shop", secondaryCtaUrl: i === 0 ? "/c/women" : i === 1 ? "/c/men" : "/c/fragrances", sortOrder: i } });
+      const b = await prisma.banner.create({ data: { placement: "HERO", imageUrl: `/hero/hero-${i + 1}.webp`, primaryCtaUrl: "/shop", secondaryCtaUrl: i === 0 ? "/c/women" : i === 1 ? "/c/men" : "/c/fragrances", sortOrder: i } });
       for (const l of locales) {
         const s = i18n[l]!.heroSlides[i];
         if (s) await prisma.bannerTranslation.create({ data: { bannerId: b.id, locale: l, headline: s.headline, subtitle: s.subtitle, primaryCtaLabel: s.shopNow, secondaryCtaLabel: s.explore } });
       }
     }
   }
+
+  // banners seeded earlier still point at the placeholder illustrations: switch those (and only those) to the new art
+  for (let i = 0; i < en.heroSlides.length; i++)
+    await prisma.banner.updateMany({ where: { placement: "HERO", sortOrder: i, imageUrl: { startsWith: "/demo/hero-" } }, data: { imageUrl: `/hero/hero-${i + 1}.webp` } });
 
   // ---- brands
   const brandIds: Record<string, string> = {};
