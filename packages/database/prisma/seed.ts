@@ -124,10 +124,14 @@ async function main() {
 
   // ---- attribute dictionaries
   const dict: { code: string; type: "SIZE" | "COLOR"; name: string; values: [string, string, string?][] }[] = [
-    { code: "size", type: "SIZE", name: "Size", values: ["xs", "s", "m", "l", "xl", "xxl"].map((v) => [v, v.toUpperCase()] as [string, string]) },
+    {
+      // letter sizes, then the numeric ones on the posters/labels: 8–18 (dresses, tops), 28–38 (waist) and 39–41 (shoes)
+      code: "size", type: "SIZE", name: "Size",
+      values: [...["xs", "s", "m", "l", "xl", "xxl"], ...[8, 10, 12, 14, 16, 18].map(String), ...Array.from({ length: 14 }, (_, i) => String(28 + i))].map((v) => [v, v.toUpperCase()] as [string, string]),
+    },
     {
       code: "color", type: "COLOR", name: "Colour",
-      values: [["black", "Black", "#111111"], ["white", "White", "#FFFFFF"], ["navy", "Navy", "#1F2A44"], ["olive", "Olive", "#6B7A3A"], ["red", "Red", "#C62828"], ["blue", "Blue", "#1E63B5"], ["grey", "Grey", "#9AA0A6"], ["beige", "Beige", "#D9C7A3"], ["pink", "Pink", "#E88FB0"], ["gold", "Gold", "#C9A227"], ["silver", "Silver", "#C0C0C0"]],
+      values: [["black", "Black", "#111111"], ["white", "White", "#FFFFFF"], ["navy", "Navy", "#1F2A44"], ["olive", "Olive", "#6B7A3A"], ["red", "Red", "#C62828"], ["blue", "Blue", "#1E63B5"], ["grey", "Grey", "#9AA0A6"], ["beige", "Beige", "#D9C7A3"], ["pink", "Pink", "#E88FB0"], ["gold", "Gold", "#C9A227"], ["silver", "Silver", "#C0C0C0"], ["green", "Green", "#3C8D40"], ["purple", "Purple", "#6A3FA0"], ["brown", "Brown", "#6B4A2B"], ["teal", "Teal", "#1F9E9E"]],
     },
   ];
   for (const [ai, a] of dict.entries()) {

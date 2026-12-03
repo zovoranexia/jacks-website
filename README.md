@@ -15,7 +15,7 @@ USD only · `Asia/Dili` timezone · 11 ASEAN languages · BNCTL bank transfer, M
 | 2 | API: auth/RBAC, catalog, cart/orders, payment adapters + webhooks | ✅ done — [docs/PHASE-2.md](docs/PHASE-2.md) |
 | 3 | Storefront UI + i18n + checkout | ✅ done — [docs/PHASE-3.md](docs/PHASE-3.md) |
 | 4 | Admin backoffice (dashboard, slip queue, orders, catalog, marketing, CMS, settings) | ✅ done — [docs/PHASE-4.md](docs/PHASE-4.md) |
-| 5 | Docker images + Compose, production seed, first-admin tool, backups, deployment guide | ✅ written — [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md); Docker image builds not yet verified end-to-end |
+| 5 | Docker images + Compose, production seed, first-admin tool, backups, deployment guide | ✅ done — [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md); all four images build and run (TLS via Caddy needs real DNS, so it is only config-validated) |
 
 ## Quick start
 

@@ -1,8 +1,11 @@
 /**
  * DEMO catalogue (development / staging only — never run in production).
- * Sample products across Men · Women · Kids · Fragrances · Watches · Home & Living, with fictional
- * brand names, placeholder illustrations (apps/storefront/public/demo) and the translated storefront copy.
- * Idempotent: re-running updates copy and skips products that already exist.
+ * Products come from the store's Christmas promo posters (images in apps/storefront/public/catalog, named by item
+ * code), with the item codes, prices, sizes and materials printed on them. Copy is English only and falls back for
+ * every other language. Anything the posters don't state (stock levels, and the sizes of shoes / the RC shirt) is
+ * a placeholder to edit in the Backoffice.
+ * Idempotent: re-running updates category copy and skips products that already exist. Products of the earlier
+ * placeholder catalogue are archived (not deleted — they may be referenced by orders).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -28,53 +31,69 @@ export function loadI18n(): Record<string, I18n> {
 }
 
 // ----------------------------------------------------------------------------------------- catalogue
-const SIZES = ["s", "m", "l", "xl"];
-type Spec = { title: string; blurb: string; brand: string; price: string; was?: string; colors?: string[]; sizes?: boolean; stock?: number; style: string };
+const range = (from: number, to: number, step = 1) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => String(from + i * step));
+const WAIST = range(28, 38); //     skirts (poster: 28–38)
+const DRESS = range(8, 18, 2); //   8–18
+const DRESS_10_16 = range(10, 16, 2);
+
+interface Spec {
+  /** item code printed on the poster — also the style code */
+  code: string;
+  title: string;
+  blurb: string;
+  brand: string;
+  price: string;
+  colors?: string[];
+  sizes?: string[];
+  /** units per variant (default: varied 12–35); 0 = sold out */
+  stock?: number;
+  /** files in apps/storefront/public/catalog (first = cover) */
+  images: string[];
+  /** explicit SKU per colour when the posters give one SKU per variant */
+  skus?: Record<string, string>;
+  featured?: boolean;
+}
 
 const CATALOGUE: Record<string, Spec[]> = {
-  men: [
-    { title: "Linen Button Shirt", blurb: "Breathable linen-blend shirt, perfect for Dili's warm days.", brand: "Dili Denim Co.", price: "34.90", colors: ["olive", "navy"], sizes: true, style: "MSH" },
-    { title: "Classic Cotton Polo", blurb: "Soft piqué cotton polo with a relaxed fit.", brand: "Jack's Essentials", price: "24.90", was: "29.90", colors: ["navy", "white", "black"], sizes: true, style: "MPL" },
-    { title: "Slim Fit Chinos", blurb: "Stretch-cotton chinos that go from office to weekend.", brand: "Dili Denim Co.", price: "39.90", colors: ["beige", "navy"], sizes: true, style: "MCH" },
-    { title: "Everyday Graphic Tee", blurb: "Heavyweight cotton tee with a Timor-inspired print.", brand: "Jack's Essentials", price: "14.90", colors: ["white", "black"], sizes: true, style: "MTE" },
-    { title: "Cargo Shorts", blurb: "Utility shorts with deep pockets and a comfortable cut.", brand: "Dili Denim Co.", price: "27.90", colors: ["olive", "beige"], sizes: true, style: "MCS" },
-    { title: "Lightweight Bomber Jacket", blurb: "A light layer for cooler highland evenings.", brand: "Jack's Essentials", price: "59.90", was: "74.90", colors: ["olive", "black"], sizes: true, stock: 6, style: "MBJ" },
-  ],
   women: [
-    { title: "Wrap Midi Dress", blurb: "Flattering wrap silhouette in a flowing, lightweight fabric.", brand: "Atauro Atelier", price: "44.90", colors: ["red", "navy"], sizes: true, style: "WWD" },
-    { title: "Floral Summer Dress", blurb: "Easy-wearing floral print with an adjustable waist tie.", brand: "Atauro Atelier", price: "38.90", was: "49.90", colors: ["pink", "blue"], sizes: true, style: "WFD" },
-    { title: "Relaxed Linen Blouse", blurb: "Airy linen-blend blouse with button-front detail.", brand: "Jack's Essentials", price: "29.90", colors: ["white", "beige"], sizes: true, style: "WLB" },
-    { title: "High-Waist Straight Jeans", blurb: "Classic high-rise denim with a flattering straight leg.", brand: "Dili Denim Co.", price: "42.90", colors: ["blue", "black"], sizes: true, style: "WHJ" },
-    { title: "Pleated Midi Skirt", blurb: "Fluid pleats that move beautifully; elastic waist for comfort.", brand: "Atauro Atelier", price: "32.90", colors: ["gold", "black"], sizes: true, style: "WPS" },
-    { title: "Soft Knit Cardigan", blurb: "Cosy open-front cardigan for air-conditioned days.", brand: "Jack's Essentials", price: "36.90", colors: ["grey", "pink"], sizes: true, stock: 0, style: "WKC" },
+    { code: "516499", title: "Formal Stretchable Shirt", blurb: "Short-sleeve collared shirt in a stretch fabric. Polyester, spandex and cotton.", brand: "Jackie K", price: "12.95", colors: ["pink", "white"], sizes: WAIST, images: ["516499-535868-pink-blue", "516499-535868-white-green"] },
+    { code: "535868", title: "Layered 7/8 Skirt", blurb: "Tiered 7/8-length skirt with an elasticated waist. Cotton.", brand: "Jackie K", price: "12.95", colors: ["blue", "green"], sizes: WAIST, images: ["516499-535868-pink-blue", "516499-535868-white-green"] },
+    { code: "535767", title: "Coordinate Set", blurb: "Sleeveless embroidered-print top with matching wide-leg trousers. Nylon and viscose.", brand: "Jackie K", price: "19.95", colors: ["navy", "green"], sizes: DRESS, images: ["535767-green", "535767-navy"], featured: true },
+    { code: "535768", title: "Maxi Dress", blurb: "Tiered maxi dress with a V neckline, elasticated waist and flutter sleeves. Viscose.", brand: "Jackie K", price: "17.95", colors: ["navy", "pink"], sizes: DRESS, images: ["535768-navy", "535768-pink"], featured: true },
+    { code: "535765", title: "Crop Top & Tiered Skirt Set", blurb: "Strappy crop top and tiered maxi skirt with a printed border. Viscose.", brand: "Jackie K", price: "19.95", colors: ["white", "black"], sizes: DRESS, images: ["535765-white", "535765-black"] },
+    { code: "535745", title: "Sleeveless Dress with Front Zip", blurb: "Sleeveless midi dress with a front zip and a watercolour leaf print. Nylon and viscose.", brand: "Jackie K", price: "17.95", colors: ["brown", "blue"], sizes: DRESS_10_16, images: ["535745"] },
+    { code: "535741", title: "Solid S/S Dress", blurb: "Belted short-sleeve midi dress with a collared V neckline and side pockets. Nylon and viscose.", brand: "Jackie K", price: "15.95", colors: ["black", "brown"], sizes: DRESS_10_16, images: ["535741-black-brown"] },
+    { code: "524248", title: "Balloon Sleeve S/S Top", blurb: "Button-front top with balloon sleeves. Polyester.", brand: "Jackie K", price: "9.95", colors: ["navy"], sizes: DRESS, stock: 0, images: ["524248-535759"] },
+    { code: "535759", title: "Linen Look Mini Skirt", blurb: "Mini skirt with patch pockets in a linen-look fabric. Nylon and viscose.", brand: "Jackie K", price: "11.95", colors: ["olive"], sizes: WAIST, images: ["524248-535759"] },
+    { code: "500244", title: "Soda Ladies Synthetic Sandals", blurb: "Block-heel ankle-strap sandals from Soda, the Brazilian brand.", brand: "Soda", price: "39.95", colors: ["black"], sizes: range(36, 41), stock: 6, images: ["500244"] },
+  ],
+  men: [
+    { code: "499362", title: "Rip Cur Men's Raw Energy Cord S/S Shirt", blurb: "Short-sleeve corduroy shirt with a chest pocket and embroidered logo.", brand: "Rip Cur", price: "35.95", colors: ["brown"], sizes: ["s", "m", "l", "xl"], images: ["499362"], featured: true },
+    { code: "535699", title: "Jackie K Vidia Backpack", blurb: "Roomy printed backpack with three zip compartments and mesh side pockets.", brand: "Jackie K", price: "16.95", colors: ["blue"], images: ["535699"], featured: true },
   ],
   kids: [
-    { title: "Kids Dino Print Tee", blurb: "Soft cotton tee with a fun dinosaur print.", brand: "Little Jack's", price: "9.90", colors: ["blue", "olive"], sizes: true, style: "KDT" },
-    { title: "Girls Party Dress", blurb: "Twirl-worthy dress with a soft tulle skirt.", brand: "Little Jack's", price: "24.90", was: "29.90", colors: ["pink", "red"], sizes: true, style: "KPD" },
-    { title: "Boys Everyday Shorts", blurb: "Durable pull-on shorts built for playtime.", brand: "Little Jack's", price: "12.90", colors: ["navy", "grey"], sizes: true, style: "KBS" },
-    { title: "Kids Zip Hoodie", blurb: "Cosy fleece-lined hoodie with a full zip.", brand: "Little Jack's", price: "21.90", colors: ["grey", "blue"], sizes: true, style: "KZH" },
-    { title: "Baby Cotton Romper", blurb: "Gentle on skin, with easy snap buttons.", brand: "Little Jack's", price: "13.90", colors: ["white", "pink"], style: "KBR" },
+    { code: "542232", title: "Infant Girls Lace Dress", blurb: "Short-sleeve lace dress with a tie back. Cotton.", brand: "Katchi Kids", price: "10.95", colors: ["purple"], sizes: DRESS, images: ["542232-purple"], featured: true },
+    { code: "535680", title: "Casual Bell S/S Top", blurb: "Short-sleeve top with bell sleeves and a leaf print. Polyester and cotton.", brand: "Jackie K", price: "8.95", colors: ["green"], sizes: DRESS_10_16, images: ["535680-535872"] },
+    { code: "535872", title: "Solid Mini Skirt", blurb: "Tiered mini skirt with an elasticated waist. Polyester and cotton.", brand: "Jackie K", price: "8.95", colors: ["navy"], sizes: DRESS_10_16, images: ["535680-535872"] },
+    { code: "532447", title: "KK Dino Space Backpack", blurb: "Kids' backpack with a space-and-astronaut print and a mesh side pocket.", brand: "Katchi Kids", price: "12.95", images: ["532447"] },
+    { code: "508786", title: "Kids Crocs Shoes", blurb: "Lightweight two-buckle sandals with a heel strap.", brand: "Katchi Kids", price: "7.50", colors: ["pink"], sizes: range(28, 33), images: ["508786"] },
   ],
   fragrances: [
-    { title: "Aqua Noir Eau de Toilette 100ml", blurb: "Fresh aquatic opening with woody, amber depth.", brand: "Maré Parfums", price: "49.90", style: "FAN" },
-    { title: "Rose Petal Eau de Parfum 50ml", blurb: "A romantic bouquet of rose, peony and white musk.", brand: "Maré Parfums", price: "54.90", was: "64.90", style: "FRP" },
-    { title: "Citrus Sunrise Cologne 100ml", blurb: "Bright bergamot and lime with a clean cedar finish.", brand: "Maré Parfums", price: "29.90", style: "FCS" },
-    { title: "Oud Intense Eau de Parfum 75ml", blurb: "Rich oud, saffron and leather for evenings out.", brand: "Maré Parfums", price: "89.90", stock: 4, style: "FOI" },
-  ],
-  watches: [
-    { title: "Classic Steel Quartz Watch", blurb: "Stainless-steel case, sunray dial, 5 ATM water resistance.", brand: "Timor Time", price: "79.90", colors: ["silver", "gold", "black"], style: "TCS" },
-    { title: "Minimalist Leather Watch", blurb: "Slim 38mm case with a genuine-leather strap.", brand: "Timor Time", price: "64.90", was: "79.90", colors: ["black", "beige"], style: "TML" },
-    { title: "Sport Digital Watch", blurb: "Shock-resistant, 100m water resistant, with stopwatch & alarm.", brand: "Timor Time", price: "39.90", colors: ["black", "blue"], style: "TSD" },
-    { title: "Ladies Rose Gold Watch", blurb: "Elegant bracelet watch with a mother-of-pearl dial.", brand: "Timor Time", price: "99.90", colors: ["gold", "silver"], style: "TLR" },
-  ],
-  "home-living": [
-    { title: "Hand-Glazed Ceramic Vase", blurb: "Statement vase with a reactive glaze — no two are alike.", brand: "Atauro Home", price: "26.90", colors: ["blue", "red"], style: "HCV" },
-    { title: "Cotton Cushion Cover", blurb: "Textured cotton cover, 45×45 cm, concealed zip.", brand: "Atauro Home", price: "11.90", colors: ["beige", "olive", "navy"], style: "HCC" },
-    { title: "Scented Candle Set (3)", blurb: "Three hand-poured soy candles in coconut, vanilla & lemongrass.", brand: "Atauro Home", price: "22.90", was: "27.90", style: "HSC" },
-    { title: "Woven Storage Basket", blurb: "Handwoven basket — tidy storage with a natural look.", brand: "Atauro Home", price: "18.90", colors: ["beige"], style: "HWB" },
-    { title: "Bath Towel Set (2)", blurb: "Plush 100% cotton towels, quick-drying and soft.", brand: "Jack's Essentials", price: "31.90", colors: ["white", "grey", "navy"], style: "HBT" },
+    { code: "392469", title: "Elizabeth Arden Red Door 100ml EDT", blurb: "Elizabeth Arden's Red Door eau de toilette for women, 100ml.", brand: "Elizabeth Arden", price: "59.00", images: ["392469"], featured: true },
+    // The poster lists four SKUs (556174/76/77/78) for four scents; the pairing below follows the order they appear.
+    { code: "556174", title: "Charlie Body Spray 75ml", blurb: "Charlie body spray, 75ml — Pink, Black, Peach and Enchant.", brand: "Charlie", price: "9.50", colors: ["pink", "black", "beige", "teal"], skus: { pink: "556174", black: "556176", beige: "556177", teal: "556178" }, images: ["556174"] },
   ],
 };
+
+/** Titles of the earlier placeholder catalogue — archived on re-seed so only the real products are on sale. */
+const LEGACY_TITLES = [
+  "Linen Button Shirt", "Classic Cotton Polo", "Slim Fit Chinos", "Everyday Graphic Tee", "Cargo Shorts", "Lightweight Bomber Jacket",
+  "Wrap Midi Dress", "Floral Summer Dress", "Relaxed Linen Blouse", "High-Waist Straight Jeans", "Pleated Midi Skirt", "Soft Knit Cardigan",
+  "Kids Dino Print Tee", "Girls Party Dress", "Boys Everyday Shorts", "Kids Zip Hoodie", "Baby Cotton Romper",
+  "Aqua Noir Eau de Toilette 100ml", "Rose Petal Eau de Parfum 50ml", "Citrus Sunrise Cologne 100ml", "Oud Intense Eau de Parfum 75ml",
+  "Classic Steel Quartz Watch", "Minimalist Leather Watch", "Sport Digital Watch", "Ladies Rose Gold Watch",
+  "Hand-Glazed Ceramic Vase", "Cotton Cushion Cover", "Scented Candle Set (3)", "Woven Storage Basket", "Bath Towel Set (2)",
+];
 
 const slugify = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
@@ -84,17 +103,15 @@ export async function seedDemo(prisma: PrismaClient) {
   if (!en) throw new Error("seed-data/i18n/en.json is missing");
   const locales = Object.keys(i18n);
 
-  // ---- categories (+ translations in every available language)
+  // ---- categories (+ translations in every available language). A category with no products stays hidden.
   const catIds: Record<string, string> = {};
   const order = ["men", "women", "kids", "fragrances", "watches", "home-living"];
   const featuredOrder = ["women", "men", "kids", "fragrances"]; // matches the design's four cards
   for (const [i, slug] of order.entries()) {
     const featuredIdx = featuredOrder.indexOf(slug);
-    const cat = await prisma.category.upsert({
-      where: { slug },
-      create: { slug, sortOrder: i, imageUrl: `/demo/${slug}-1.svg`, isFeatured: featuredIdx >= 0, featuredSortOrder: Math.max(featuredIdx, 0) },
-      update: { sortOrder: i, imageUrl: `/demo/${slug}-1.svg`, isFeatured: featuredIdx >= 0, featuredSortOrder: Math.max(featuredIdx, 0) },
-    });
+    const hasProducts = (CATALOGUE[slug]?.length ?? 0) > 0;
+    const data = { sortOrder: i, imageUrl: `/demo/${slug}-1.svg`, isActive: hasProducts, isFeatured: featuredIdx >= 0 && hasProducts, featuredSortOrder: Math.max(featuredIdx, 0) };
+    const cat = await prisma.category.upsert({ where: { slug }, create: { slug, ...data }, update: data });
     catIds[slug] = cat.id;
     for (const l of locales) {
       const name = i18n[l]!.categories[slug];
@@ -121,40 +138,52 @@ export async function seedDemo(prisma: PrismaClient) {
     brandIds[name] = (await prisma.brand.upsert({ where: { slug }, create: { slug, name }, update: {} })).id;
   }
 
+  // ---- archive the earlier placeholder products (and the demo flash sale that points at them)
+  const legacySlugs = LEGACY_TITLES.map(slugify);
+  const archived = await prisma.product.updateMany({ where: { slug: { in: legacySlugs }, status: { not: "ARCHIVED" } }, data: { status: "ARCHIVED" } });
+  await prisma.flashSale.deleteMany({ where: { slug: "demo-flash-sale", items: { some: { variant: { product: { slug: { in: legacySlugs } } } } } } });
+
   // ---- products
   const attrs = await prisma.attribute.findMany({ include: { values: true } });
   const sizeAttr = attrs.find((a) => a.code === "size")!;
   const colorAttr = attrs.find((a) => a.code === "color")!;
-  const valueId = (attr: typeof sizeAttr, code: string) => attr.values.find((v) => v.code === code)!.id;
+  const valueId = (attr: typeof sizeAttr, code: string) => {
+    const v = attr.values.find((x) => x.code === code);
+    if (!v) throw new Error(`attribute value "${code}" is missing from ${attr.code} — run the base seed first`);
+    return v.id;
+  };
   const flashTargets: string[] = [];
   let created = 0;
+  let nth = 0;
 
   for (const [catSlug, specs] of Object.entries(CATALOGUE)) {
     for (const [n, p] of specs.entries()) {
+      nth++;
       const slug = slugify(p.title);
       if (await prisma.product.findUnique({ where: { slug } })) continue;
       const colors = p.colors ?? [null];
-      const sizes = p.sizes ? SIZES : [null];
-      const baseStock = p.stock ?? 12 + ((n * 7) % 24);
+      const sizes = p.sizes ?? [null];
+      const baseStock = p.stock ?? 12 + ((nth * 7) % 24);
       const product = await prisma.product.create({
         data: {
-          slug, styleCode: p.style, brandId: brandIds[p.brand], status: "ACTIVE", publishedAt: new Date(Date.now() - (specs.length - n) * 3_600_000 * 20), isFeatured: n === 0 || p.was !== undefined,
-          translations: { create: [{ locale: "en", title: p.title, shortDescription: p.blurb, description: `${p.blurb}\n\nSample product for the Jack's demo catalogue.` }] },
+          slug, styleCode: p.code, brandId: brandIds[p.brand], status: "ACTIVE", publishedAt: new Date(Date.now() - (specs.length - n) * 3_600_000 * 20), isFeatured: !!p.featured,
+          translations: { create: [{ locale: "en", title: p.title, shortDescription: p.blurb, description: `${p.blurb}\n\nItem code ${p.code}.` }] },
           categories: { create: [{ categoryId: catIds[catSlug]!, isPrimary: true }] },
-          images: { create: [1, 2, 3].slice(0, 2).map((k, idx) => ({ storageKey: `demo/${catSlug}-${((n + idx) % 3) + 1}.svg`, url: `/demo/${catSlug}-${((n + idx) % 3) + 1}.svg`, alt: p.title, sortOrder: idx, isPrimary: idx === 0 })) },
+          images: { create: p.images.map((file, idx) => ({ storageKey: `catalog/${file}.webp`, url: `/catalog/${file}.webp`, alt: p.title, sortOrder: idx, isPrimary: idx === 0 })) },
         },
       });
       let vi = 0;
       for (const color of colors) for (const size of sizes) {
-        const sku = `JK-${p.style}-${size ? size.toUpperCase() : "OS"}-${color ? color.toUpperCase().slice(0, 3) : "STD"}`;
+        const sku = (color && p.skus?.[color]) || `JK-${p.code}${size ? `-${size.toUpperCase()}` : ""}${color && colors.length > 1 ? `-${color.toUpperCase().slice(0, 3)}` : ""}`;
+        const stock = baseStock === 0 ? 0 : baseStock + (vi % 5);
         const v = await prisma.productVariant.create({
           data: {
-            productId: product.id, sku, price: p.price, compareAtPrice: p.was, sortOrder: vi++, stockOnHand: p.stock === 0 ? 0 : baseStock + (vi % 5), lowStockThreshold: 3,
+            productId: product.id, sku, price: p.price, sortOrder: vi++, stockOnHand: stock, lowStockThreshold: 3,
             attributeValues: { create: [...(size ? [{ attributeId: sizeAttr.id, attributeValueId: valueId(sizeAttr, size) }] : []), ...(color ? [{ attributeId: colorAttr.id, attributeValueId: valueId(colorAttr, color) }] : [])] },
           },
         });
         if (v.stockOnHand > 0) await prisma.stockMovement.create({ data: { variantId: v.id, type: "RECEIPT", deltaOnHand: v.stockOnHand, onHandAfter: v.stockOnHand, reservedAfter: 0, reason: "Demo seed" } });
-        if (p.title === "Sport Digital Watch") flashTargets.push(v.id);
+        if (p.code === "508786") flashTargets.push(v.id);
       }
       await prisma.product.update({ where: { id: product.id }, data: { minPrice: p.price, maxPrice: p.price } });
       created++;
@@ -164,8 +193,8 @@ export async function seedDemo(prisma: PrismaClient) {
   // ---- promo code + flash sale + policy page templates
   await prisma.discountCode.upsert({ where: { code: "WELCOME10" }, create: { code: "WELCOME10", description: "10% off your order over $20 (demo)", type: "PERCENTAGE", value: 10, minOrderAmount: 20, maxDiscountAmount: 25 }, update: {} });
   if (flashTargets.length && !(await prisma.flashSale.findUnique({ where: { slug: "demo-flash-sale" } }))) {
-    const sale = await prisma.flashSale.create({ data: { slug: "demo-flash-sale", startsAt: new Date(Date.now() - 86_400_000), endsAt: new Date(Date.now() + 30 * 86_400_000), translations: { create: [{ locale: "en", title: "Weekend watch flash sale" }] } } });
-    for (const variantId of flashTargets) await prisma.flashSaleItem.create({ data: { flashSaleId: sale.id, variantId, salePrice: "29.90", quantityLimit: 20 } });
+    const sale = await prisma.flashSale.create({ data: { slug: "demo-flash-sale", startsAt: new Date(Date.now() - 86_400_000), endsAt: new Date(Date.now() + 30 * 86_400_000), translations: { create: [{ locale: "en", title: "Weekend flash sale" }] } } });
+    for (const variantId of flashTargets) await prisma.flashSaleItem.create({ data: { flashSaleId: sale.id, variantId, salePrice: "5.95", quantityLimit: 20 } });
   }
   const pages: [string, string, string][] = [
     ["terms", "Terms & conditions", "These are placeholder terms for the Jack's demo store. Replace this text (Backoffice → CMS) with your reviewed legal terms before launch."],
@@ -177,5 +206,5 @@ export async function seedDemo(prisma: PrismaClient) {
     await prisma.cmsPageTranslation.upsert({ where: { pageId_locale: { pageId: page.id, locale: "en" } }, create: { pageId: page.id, locale: "en", title, body }, update: {} });
   }
 
-  console.log(`   demo catalogue: ${created} new product(s), ${locales.length} language(s) of copy`);
+  console.log(`   demo catalogue: ${created} new product(s), ${archived.count} earlier placeholder product(s) archived, ${locales.length} language(s) of copy`);
 }
