@@ -29,7 +29,7 @@ export default async function StorePage({ params }: { params: Promise<{ locale: 
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="font-display text-xl font-bold">{s.name}</h2>
-                <Badge tone={s.isOpenNow ? "green" : "red"}>{s.isOpenNow ? t("openNow") : t("closedNow")}</Badge>
+                {s.hours.length > 0 && <Badge tone={s.isOpenNow ? "green" : "red"}>{s.isOpenNow ? t("openNow") : t("closedNow")}</Badge>}
               </div>
               {s.description && <p className="text-sm text-muted">{s.description}</p>}
               <ul className="space-y-2.5 text-sm">
@@ -47,24 +47,28 @@ export default async function StorePage({ params }: { params: Promise<{ locale: 
             </div>
             <div>
               <h3 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-widest"><Clock className="h-4 w-4" aria-hidden /> {t("hours")}</h3>
-              <table className="w-full text-sm">
-                <tbody>
-                  {MONDAY_FIRST.map((d) => {
-                    const h = s.hours.find((x) => x.dayOfWeek === d);
-                    const isToday = d === today;
-                    return (
-                      <tr key={d} className={cn("border-b last:border-0", isToday && "bg-brand-soft/70 font-bold")}>
-                        <th scope="row" className="py-2.5 pl-2 text-left font-[inherit]">
-                          {t(`days.${d}`)}
-                          {isToday && <span className="ml-2 text-xs font-semibold text-brand-ink">· {t("today")}</span>}
-                        </th>
-                        <td className="py-2.5 pr-2 text-right tabular-nums">{!h || h.isClosed ? t("closed") : `${h.opensAt} – ${h.closesAt}`}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <p className="mt-3 text-xs text-muted">{t("timeNote")}</p>
+              {s.hours.length === 0 ? (
+                <p className="rounded-lg bg-surface p-4 text-sm text-muted">{t("hoursTbc")}</p>
+              ) : (
+                <table className="w-full text-sm">
+                  <tbody>
+                    {MONDAY_FIRST.map((d) => {
+                      const h = s.hours.find((x) => x.dayOfWeek === d);
+                      const isToday = d === today;
+                      return (
+                        <tr key={d} className={cn("border-b last:border-0", isToday && "bg-brand-soft/70 font-bold")}>
+                          <th scope="row" className="py-2.5 pl-2 text-left font-[inherit]">
+                            {t(`days.${d}`)}
+                            {isToday && <span className="ml-2 text-xs font-semibold text-brand-ink">· {t("today")}</span>}
+                          </th>
+                          <td className="py-2.5 pr-2 text-right tabular-nums">{!h || h.isClosed ? t("closed") : `${h.opensAt} – ${h.closesAt}`}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+              {s.hours.length > 0 && <p className="mt-3 text-xs text-muted">{t("timeNote")}</p>}
             </div>
           </Card>
         ))}

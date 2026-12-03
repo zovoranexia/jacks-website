@@ -26,6 +26,9 @@ loadEnv({ path: "../../.env" });
 
 const prisma = createPrismaClient();
 
+const TIMOR_PLAZA_ADDRESS = "Timor Plaza (Dili Central Mall), CBD 10, Level 1 (101–103), Dili, Timor-Leste";
+const OLD_TIMOR_PLAZA_ADDRESS = "Timor Plaza, Dili, Timor-Leste"; // the first seed's wording — replaced only while still untouched
+
 /** Mirrors AuthService.hashPassword (HMAC pre-hash with the server pepper, then bcrypt). */
 const hashPassword = (password: string) =>
   bcrypt.hash(createHmac("sha256", process.env.AUTH_PASSWORD_PEPPER || "dev-pepper").update(password).digest("base64"), Number(process.env.AUTH_BCRYPT_COST ?? 12));
@@ -73,7 +76,7 @@ async function main() {
   const store = await prisma.storeLocation.upsert({
     where: { code: STORE_CODE },
     create: {
-      code: STORE_CODE, name: "Jack's of Timor-Leste — Timor Plaza", addressLine: "Timor Plaza, Dili, Timor-Leste", municipalityId: dili.id,
+      code: STORE_CODE, name: "Jack's of Timor-Leste — Timor Plaza", addressLine: TIMOR_PLAZA_ADDRESS, municipalityId: dili.id,
       latitude: "-8.558800", longitude: "125.573600", isPickupPoint: true, mapUrl: "https://maps.google.com/?q=Timor+Plaza+Dili",
     },
     update: {},
@@ -83,6 +86,22 @@ async function main() {
     create: { storeLocationId: store.id, locale: "en", description: "Timor-Leste's first and most incredible department store.", pickupNotes: "Bring your pickup code and a photo ID to the Jack's customer service desk." },
     update: {},
   });
+  await prisma.storeLocation.updateMany({ where: { code: STORE_CODE, addressLine: OLD_TIMOR_PLAZA_ADDRESS }, data: { addressLine: TIMOR_PLAZA_ADDRESS } });
+
+  // ---- the other Dili branches (addresses as given by the client). Opening hours, phone numbers and coordinates are
+  // not known yet, so none are invented: add them in Backoffice → Store & hours (the locator shows "hours to be
+  // confirmed" until then). They are not pickup points — online orders are collected at Timor Plaza — until the
+  // client says otherwise (switch it on in Backoffice).
+  const branches = [
+    {
+      code: "PANTAI-KELAPA", name: "Jack's of Timor-Leste — Pantai Kelapa", addressLine: "Seaview Plaza, Pantai Kelapa, Dili, Timor-Leste",
+      mapUrl: `https://maps.google.com/?q=${encodeURIComponent("Seaview Plaza, Pantai Kelapa, Dili")}`, sortOrder: 1,
+    },
+    { code: "AUDIAN", name: "Jack's of Timor-Leste — Audian", addressLine: "Audian area (Gricenfor / Old Jacinto), Dili, Timor-Leste", mapUrl: null, sortOrder: 2 },
+  ];
+  for (const b of branches)
+    await prisma.storeLocation.upsert({ where: { code: b.code }, create: { ...b, municipalityId: dili.id, isPickupPoint: false }, update: {} });
+
   for (let d = 0; d < 7; d++)
     await prisma.storeHours.upsert({
       where: { storeLocationId_dayOfWeek: { storeLocationId: store.id, dayOfWeek: d } },
