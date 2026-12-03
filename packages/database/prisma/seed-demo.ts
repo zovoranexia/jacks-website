@@ -85,6 +85,9 @@ const CATALOGUE: Record<string, Spec[]> = {
   ],
 };
 
+/** Categories with a photo in apps/storefront/public/categories (crops of the campaign photography). */
+const CATEGORY_PHOTOS = new Set(["women", "men", "kids", "fragrances"]);
+
 /** Titles of the earlier placeholder catalogue — archived on re-seed so only the real products are on sale. */
 const LEGACY_TITLES = [
   "Linen Button Shirt", "Classic Cotton Polo", "Slim Fit Chinos", "Everyday Graphic Tee", "Cargo Shorts", "Lightweight Bomber Jacket",
@@ -110,8 +113,12 @@ export async function seedDemo(prisma: PrismaClient) {
   for (const [i, slug] of order.entries()) {
     const featuredIdx = featuredOrder.indexOf(slug);
     const hasProducts = (CATALOGUE[slug]?.length ?? 0) > 0;
-    const data = { sortOrder: i, imageUrl: `/demo/${slug}-1.svg`, isActive: hasProducts, isFeatured: featuredIdx >= 0 && hasProducts, featuredSortOrder: Math.max(featuredIdx, 0) };
-    const cat = await prisma.category.upsert({ where: { slug }, create: { slug, ...data }, update: data });
+    const data = { sortOrder: i, isActive: hasProducts, isFeatured: featuredIdx >= 0 && hasProducts, featuredSortOrder: Math.max(featuredIdx, 0) };
+    // photo tiles (apps/storefront/public/categories) for the categories that have one, the old illustration otherwise
+    const imageUrl = CATEGORY_PHOTOS.has(slug) ? `/categories/${slug}.webp` : `/demo/${slug}-1.svg`;
+    const cat = await prisma.category.upsert({ where: { slug }, create: { slug, imageUrl, ...data }, update: data });
+    // only replace a placeholder illustration — never an image someone uploaded in the Backoffice
+    if (CATEGORY_PHOTOS.has(slug)) await prisma.category.updateMany({ where: { id: cat.id, imageUrl: { startsWith: "/demo/" } }, data: { imageUrl } });
     catIds[slug] = cat.id;
     for (const l of locales) {
       const name = i18n[l]!.categories[slug];

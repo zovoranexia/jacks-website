@@ -5,7 +5,8 @@
  *
  * ALWAYS (including production): 11 ASEAN languages · 14 municipalities + delivery fees · Timor Plaza store + hours ·
  *        Rewards Club tiers · payment gateway rows · BNCTL bank account placeholder ·
- *        default announcement + translated copy · size/colour attribute dictionaries.
+ *        default announcement + translated copy · size/colour attribute dictionaries ·
+ *        the Rewards Club terms page (CMS slug "loyalty", text in seed-data/loyalty.en.md, shown at /loyalty).
  * NON-PRODUCTION only: demo catalogue (seed-demo.ts, skip with SEED_DEMO=false), a SUPER_ADMIN and one demo
  *        account per staff role. In production create the first admin with `pnpm admin:create` (create-admin.ts).
  * Re-running restores the shipped translated copy of the announcement bar / tier names / store text, but never
@@ -15,6 +16,8 @@
 import { config as loadEnv } from "dotenv";
 import bcrypt from "bcryptjs";
 import { createHmac } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { LOCALES, MUNICIPALITIES, STORE_CODE } from "@jackstl/shared";
 import { createPrismaClient } from "../src/index";
 import { loadI18n, seedDemo } from "./seed-demo";
@@ -154,6 +157,19 @@ async function main() {
       if (tier) await prisma.rewardTierTranslation.upsert({ where: { tierId_locale: { tierId: tier.id, locale } }, create: { tierId: tier.id, locale, name: tr.name, description: tr.description }, update: { name: tr.name, description: tr.description } });
     }
   }
+
+  // ---- Rewards Club terms: the programme's official terms and points table, shown at /loyalty.
+  // Edited afterwards in Backoffice → Pages (slug "loyalty"), so a re-seed never overwrites an edit.
+  const loyalty = await prisma.cmsPage.upsert({ where: { slug: "loyalty" }, create: { slug: "loyalty", isPublished: true }, update: {} });
+  await prisma.cmsPageTranslation.upsert({
+    where: { pageId_locale: { pageId: loyalty.id, locale: "en" } },
+    create: {
+      pageId: loyalty.id, locale: "en", title: "Rewards Club Terms & Conditions",
+      body: fs.readFileSync(path.resolve(__dirname, "seed-data/loyalty.en.md"), "utf8").replace(/\r\n/g, "\n").trim(),
+      seoDescription: "How the Jack's of Timor-Leste Rewards Club works: eligibility, earning points, redeeming them, replacement cards and our terms.",
+    },
+    update: {},
+  });
 
   // ---- demo catalogue (never in production; opt out with SEED_DEMO=false)
   if (process.env.NODE_ENV !== "production" && process.env.SEED_DEMO !== "false") await seedDemo(prisma);

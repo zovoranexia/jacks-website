@@ -50,7 +50,7 @@ hiding is convenience only.
 - **Catalog** — products (translations, categories, brand, attributes, variants, images, status), categories (tree), brands,
   **inventory** (low-stock report, adjust with reason, movement history).
 - **Marketing** — discount codes, flash sales (reprice the storefront while live), Rewards Club (tiers, earn/redeem rules, members).
-- **Storefront** — announcement bar, hero banners, store details + weekly hours (store locator / pickup), CMS pages (`/p/<slug>`).
+- **Storefront** — announcement bar, hero banners, store details + weekly hours (store locator / pickup), CMS pages (`/page/<slug>`; the Rewards Club terms are the page `loyalty`, shown at `/loyalty`).
 - **Settings** — Payments & bank (BNCTL account, gateway enable/mode; LIVE/SANDBOX refused without server credentials),
   delivery fees per municipality, active languages.
 - **Users** (staff + customers) and **Audit log** (who, when in Dili time, what changed; secrets are never logged).

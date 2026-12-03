@@ -72,7 +72,7 @@ function PageForm({ page, onClose }: { page: CmsPageFull | null; onClose: () => 
   return (
     <FormDialog title={page ? `Edit page: /${page.slug}` : "New page"} wide saving={save.isPending} error={serverError} onClose={onClose} onSubmit={submit} submitLabel={page ? "Save changes" : "Create page"}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Slug (web address)" required htmlFor="pg-slug" error={errors.slug} hint={page ? "A page's address can't be changed." : "The page will live at /p/<slug> on the storefront."}>
+        <Field label="Slug (web address)" required htmlFor="pg-slug" error={errors.slug} hint={page ? "A page's address can't be changed." : "The page will live at /page/<slug> on the storefront."}>
           <Input id="pg-slug" value={slug} disabled={!!page} maxLength={60} onChange={(e) => setSlug(e.target.value.toLowerCase())} aria-invalid={!!errors.slug} className="font-mono" />
         </Field>
         <ToggleField id="pg-pub" label="Published" hint="Unpublished pages are hidden from customers." checked={published} onCheckedChange={setPublished} />
