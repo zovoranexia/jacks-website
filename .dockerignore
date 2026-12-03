@@ -1,0 +1,17 @@
+# Keep the build context small and never ship secrets into an image layer.
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/coverage
+.git
+.github
+.data
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.log
+docs
+**/*.md
+!README.md

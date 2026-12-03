@@ -1,0 +1,46 @@
+# Caddy terminates TLS (automatic Let's Encrypt certificates) and routes by hostname.
+# DOMAIN, ADMIN_DOMAIN and ACME_EMAIL come from .env.production via docker-compose.prod.yml.
+#
+# The storefront and the backoffice each proxy their own /api/v1/* to the API (Next.js rewrites), so the API
+# container is never exposed directly and browsers only ever talk to their own origin (no CORS, host-only cookies).
+# Payment webhooks therefore arrive at  https://{$DOMAIN}/api/v1/webhooks/{mosan|tpay}.
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	# bank slips are limited to 8 MB by the API; leave headroom for the multipart envelope
+	request_body {
+		max_size 12MB
+	}
+}
+
+# www → apex
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+# Customer storefront
+{$DOMAIN} {
+	import common
+	reverse_proxy storefront:3000 {
+		health_uri /robots.txt
+		health_interval 15s
+	}
+}
+
+# Staff backoffice
+{$ADMIN_DOMAIN} {
+	import common
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy admin:3002 {
+		health_uri /login
+		health_interval 15s
+	}
+}

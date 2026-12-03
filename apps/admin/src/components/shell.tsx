@@ -9,6 +9,7 @@ import { canSee, visibleNav } from "@/lib/nav";
 import { useAuth } from "@/lib/stores";
 import { diliTime, titleCase } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { ChangePasswordButton } from "./change-password";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/data";
 
@@ -100,6 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <p className="text-sm font-semibold">{user.firstName} {user.lastName}</p>
               <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{titleCase(user.role)}</p>
             </div>
+            <ChangePasswordButton />
             <Button variant="outline" size="sm" onClick={async () => { await logout(); router.replace("/login"); }}><LogOut /> <span className="hidden sm:inline">Sign out</span></Button>
           </div>
         </header>

@@ -1,0 +1,169 @@
+# =============================================================================
+# PRODUCTION stack — one server (a VPS with 4 GB RAM is plenty), TLS handled by Caddy.
+#
+#   cp .env.production.example .env.production      # then fill it in (see docs/DEPLOYMENT.md)
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Only Caddy publishes ports (80/443). Postgres, Redis and the API live on a private network;
+# the storefront and backoffice proxy /api/v1/* to the API themselves. The web containers get no secrets.
+# One-off tasks (first admin, reference-data seed, backups): docs/DEPLOYMENT.md
+# =============================================================================
+name: jackstl
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env.production}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?set ADMIN_DOMAIN in .env.production}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env.production}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      storefront:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jackstl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: jackstl
+      TZ: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jackstl -d jackstl"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # One-shot: applies pending database migrations, then exits. The API starts only after it succeeded.
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+      target: tools
+      args:
+        API_INTERNAL_URL: http://api:4000/api/v1
+        NEXT_PUBLIC_STOREFRONT_URL: https://${DOMAIN}
+    image: jackstl-tools:latest
+    restart: "no"
+    env_file: .env.production
+    environment:
+      DATABASE_URL: postgresql://jackstl:${POSTGRES_PASSWORD}@postgres:5432/jackstl?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    restart: unless-stopped
+    env_file: .env.production
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+      target: api
+      args:
+        API_INTERNAL_URL: http://api:4000/api/v1
+        NEXT_PUBLIC_STOREFRONT_URL: https://${DOMAIN}
+    image: jackstl-api:latest
+    environment:
+      NODE_ENV: production
+      API_PORT: "4000"
+      DATABASE_URL: postgresql://jackstl:${POSTGRES_PASSWORD}@postgres:5432/jackstl?schema=public
+      REDIS_URL: redis://redis:6379
+      # Caddy → Next.js proxy → API: two hops before the real client address
+      TRUST_PROXY: "true"
+      TRUST_PROXY_HOPS: "2"
+      AUTH_COOKIE_SECURE: "true"
+      CORS_ORIGINS: https://${DOMAIN},https://${ADMIN_DOMAIN}
+      NEXT_PUBLIC_STOREFRONT_URL: https://${DOMAIN}
+      PAYMENT_WEBHOOK_BASE_URL: https://${DOMAIN}/api/v1/webhooks
+      # Files: "local" keeps uploads in the `uploads` volume and serves them through the API.
+      # Switch to S3 / Cloudflare R2 by setting STORAGE_DRIVER=s3 and the S3_* values in .env.production.
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      STORAGE_LOCAL_DIR: /data/uploads
+      S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-https://${DOMAIN}/api/v1/files}
+      SWAGGER_ENABLED: "false"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  storefront:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+      target: storefront
+      args:
+        API_INTERNAL_URL: http://api:4000/api/v1
+        NEXT_PUBLIC_STOREFRONT_URL: https://${DOMAIN}
+    image: jackstl-storefront:latest
+    environment:
+      NODE_ENV: production
+    depends_on:
+      api:
+        condition: service_healthy
+
+  admin:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+      target: admin
+      args:
+        API_INTERNAL_URL: http://api:4000/api/v1
+        NEXT_PUBLIC_STOREFRONT_URL: https://${DOMAIN}
+    image: jackstl-admin:latest
+    environment:
+      NODE_ENV: production
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Manual one-off commands (profile "tools" — never started by `up`):
+  #   docker compose -f docker-compose.prod.yml --env-file .env.production run --rm tools <command>
+  tools:
+    image: jackstl-tools:latest
+    profiles: ["tools"]
+    restart: "no"
+    env_file: .env.production
+    environment:
+      DATABASE_URL: postgresql://jackstl:${POSTGRES_PASSWORD}@postgres:5432/jackstl?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:
+  caddy_data:
+  caddy_config:

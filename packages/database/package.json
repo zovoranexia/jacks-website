@@ -18,6 +18,7 @@
     "migrate:deploy": "prisma migrate deploy",
     "migrate:reset": "prisma migrate reset",
     "seed": "tsx prisma/seed.ts",
+    "admin:create": "tsx prisma/create-admin.ts",
     "studio": "prisma studio",
     "typecheck": "tsc --noEmit"
   },

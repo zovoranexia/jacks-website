@@ -32,6 +32,8 @@ const schema = z.object({
   NEXT_PUBLIC_STOREFRONT_URL: z.string().default("http://localhost:3000"),
   CORS_ORIGINS: csv("http://localhost:3000,http://localhost:3002"),
   TRUST_PROXY: bool(false),
+  /** proxies between the internet and the API (Caddy → Next.js rewrite → API = 2). Only used when TRUST_PROXY=true. */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(1).max(5).default(1),
 
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().default("redis://localhost:6379"),

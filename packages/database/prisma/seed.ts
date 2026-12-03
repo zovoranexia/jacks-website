@@ -1,11 +1,15 @@
 /**
- * Reference-data seed (idempotent — safe to re-run). Phase 5 extends this file with sample catalog data.
+ * Seed (idempotent — safe to re-run).
  *
  *   pnpm db:seed
  *
- * Seeds: 11 ASEAN languages · 14 municipalities + delivery fees · Timor Plaza store + hours ·
+ * ALWAYS (including production): 11 ASEAN languages · 14 municipalities + delivery fees · Timor Plaza store + hours ·
  *        Rewards Club tiers · payment gateway rows · BNCTL bank account placeholder ·
- *        default announcement · size/colour attribute dictionaries · SUPER_ADMIN (non-production only).
+ *        default announcement + translated copy · size/colour attribute dictionaries.
+ * NON-PRODUCTION only: demo catalogue (seed-demo.ts, skip with SEED_DEMO=false), a SUPER_ADMIN and one demo
+ *        account per staff role. In production create the first admin with `pnpm admin:create` (create-admin.ts).
+ * Re-running restores the shipped translated copy of the announcement bar / tier names / store text, but never
+ * overwrites delivery fees, store hours, bank details or tier thresholds that were edited in the Backoffice.
  * All fee/hour/tier numbers are sensible DEFAULTS meant to be edited in the Backoffice.
  */
 import { config as loadEnv } from "dotenv";
@@ -160,6 +164,17 @@ async function main() {
       update: {},
     });
     console.log(`   super admin: ${email}`);
+
+    // One account per remaining role so every Backoffice menu/permission can be tried (same dev password).
+    const passwordHash = await hashPassword(password);
+    const staff: [string, string, string, "STORE_MANAGER" | "FINANCE_STAFF" | "FULFILLMENT_STAFF"][] = [
+      ["manager@jackstl.test", "Mia", "Manager", "STORE_MANAGER"],
+      ["finance@jackstl.test", "Felix", "Finance", "FINANCE_STAFF"],
+      ["fulfilment@jackstl.test", "Fatima", "Fulfilment", "FULFILLMENT_STAFF"],
+    ];
+    for (const [staffEmail, firstName, lastName, role] of staff)
+      await prisma.user.upsert({ where: { email: staffEmail }, create: { email: staffEmail, passwordHash, firstName, lastName, role, emailVerifiedAt: new Date() }, update: {} });
+    console.log(`   demo staff: ${staff.map((s) => s[0]).join(", ")}`);
   }
   console.log("✔ reference data seeded");
 }

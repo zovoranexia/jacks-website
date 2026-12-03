@@ -16,7 +16,7 @@ async function bootstrap() {
   const { env, isProd } = app.get(AppConfig);
 
   app.setGlobalPrefix(env.API_GLOBAL_PREFIX);
-  if (env.TRUST_PROXY) app.set("trust proxy", 1); // behind Caddy/Nginx: real client IP for rate limits & audit logs
+  if (env.TRUST_PROXY) app.set("trust proxy", env.TRUST_PROXY_HOPS); // behind Caddy (+ the Next.js proxy): real client IP for rate limits & audit logs
   app.disable("x-powered-by");
   app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: "cross-origin" } })); // JSON API; images are embedded cross-origin
   app.use(cookieParser());
